@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TrueTime Top-Up Calculator</title>
+
+<style>
+  :root {
+    --primary: #273c75;
+    --primary-hover: #40739e;
+    --bg: #f5f6fa;
+    --card-bg: #ffffff;
+  }
+
+  body {
+    font-family: "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: #2f3640;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+
+  h1 {
+    color: var(--primary);
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 1.8rem;
+  }
+
+  .container {
+    background: var(--card-bg);
+    padding: 25px 35px;
+    border-radius: 14px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
+  }
+
+  label {
+    display: block;
+    margin-top: 15px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    box-sizing: border-box;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 4px rgba(39, 60, 117, 0.3);
+  }
+
+  button {
+    width: 100%;
+    margin-top: 25px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px;
+    font-size: 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  button:hover {
+    background: var(--primary-hover);
+  }
+
+  .result {
+    margin-top: 25px;
+    background: #f0f8ff;
+    padding: 14px;
+    border-radius: 10px;
+    border-left: 5px solid var(--primary);
+  }
+
+  .result p {
+    margin: 6px 0;
+    font-size: 0.95rem;
+  }
+
+  /* 🔸 Responsive Design */
+  @media (max-width: 768px) {
+    body {
+      padding: 25px 15px;
+    }
+    .container {
+      padding: 20px 25px;
+      max-width: 100%;
+    }
+    h1 {
+      font-size: 1.5rem;
+    }
+    button {
+      font-size: 0.95rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    h1 {
+      font-size: 1.3rem;
+    }
+    .container {
+      padding: 18px 20px;
+      border-radius: 12px;
+    }
+    input, button {
+      font-size: 0.9rem;
+    }
+    label {
+      font-size: 0.9rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>TrueTime Top-Up Calculator</h1>
+
+<div class="container">
+  <label>Worked Hours:</label>
+  <input type="number" id="hours" placeholder="e.g. 9" />
+
+  <label>Worked Minutes:</label>
+  <input type="number" id="minutes" placeholder="e.g. 24" />
+
+  <label>End Time (24-hr format):</label>
+  <input type="time" id="endTime" />
+
+  <button onclick="calculateTopUp()">Calculate Top-Up</button>
+
+  <div class="result" id="result" style="display: none">
+    <p><strong>Remaining Time:</strong> <span id="remaining"></span></p>
+    <p><strong>Top-Up Start Time:</strong> <span id="startTime"></span></p>
+    <p><strong>Top-Up End Time:</strong> <span id="topupEnd"></span></p>
+  </div>
+</div>
+
+<script>
+function calculateTopUp() {
+  const hrs = parseInt(document.getElementById("hours").value) || 0;
+  const mins = parseInt(document.getElementById("minutes").value) || 0;
+  const endTime = document.getElementById("endTime").value;
+
+  if (!endTime) {
+    alert("Please enter your End Time.");
+    return;
+  }
+
+  const totalWorked = hrs * 60 + mins;
+  const remaining = 600 - totalWorked;
+
+  if (remaining <= 0) {
+    alert("You’ve already completed 10 hours or more!");
+    return;
+  }
+
+  const [endHr, endMin] = endTime.split(":").map(Number);
+  const endDate = new Date();
+  endDate.setHours(endHr, endMin);
+
+  // +1 minute for start time
+  const startTopUp = new Date(endDate.getTime() + 1 * 60000);
+
+  // Add remaining minutes to startTopUp
+  const endTopUp = new Date(startTopUp.getTime() + remaining * 60000);
+
+  const pad = (n) => (n < 10 ? "0" + n : n);
+  const formatTime = (date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+
+  document.getElementById("remaining").textContent =
+    `${Math.floor(remaining / 60)} hrs ${remaining % 60} mins`;
+  document.getElementById("startTime").textContent = formatTime(startTopUp);
+  document.getElementById("topupEnd").textContent = formatTime(endTopUp);
+  document.getElementById("result").style.display = "block";
+}
+</script>
+
+</body>
+</html>
